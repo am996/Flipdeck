@@ -14,6 +14,65 @@ const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const sizeClass = (t) => (t.length > 180 ? 's' : t.length > 60 ? 'm' : '');
 const fmtTime = (ms) => (ms / 1000).toFixed(1) + 's';
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPRING = 'cubic-bezier(.34,1.4,.5,1)';
+const ICONS = {
+  speak: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/>',
+  cards: '<rect x="3" y="8" width="14" height="12" rx="2"/><path d="M7 4.5h12a2 2 0 0 1 2 2V16"/>',
+  learn: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+  test: '<path d="M9 3.5h6v3H9z"/><path d="M15 5h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3"/><path d="m8.5 12.5 2 2 4-4M8.5 17.5h7"/>',
+  match: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M11 7h4a2 2 0 0 1 2 2v4"/>',
+  meteor: '<circle cx="15" cy="15" r="5"/><path d="M3 3l7.5 7.5M8 2.5l4.5 4.5M2.5 8 7 12.5"/>',
+  blitz: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  trophy: '<path d="M8 21h8M12 16.5V21M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5.5h3v1.5a3.5 3.5 0 0 1-3.2 3.5M7 5.5H4v1.5a3.5 3.5 0 0 0 3.2 3.5"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  upload: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  broken: '<path d="M9 15l-2 2a3.5 3.5 0 0 1-5-5l2-2M15 9l2-2a3.5 3.5 0 0 1 5 5l-2 2M8 4l1 3M4 8l3 1M16 20l-1-3M20 16l-3-1"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+};
+const ic = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+function confetti() {
+  if (reduceMotion()) return;
+  const c = document.createElement('canvas');
+  c.className = 'confetti';
+  const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+  document.body.append(c);
+  const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const cols = ['#2b3fd6', '#ffe35a', '#0d8558', '#cf3449', '#8796ff', '#ffffff'];
+  const ps = Array.from({ length: 150 }, () => ({ x: W / 2 + (Math.random() - .5) * 160, y: H * .38, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 5, r: Math.random() * 6, vr: (Math.random() - .5) * .35, w: 6 + Math.random() * 7, h: 4 + Math.random() * 4, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now(), LIFE = 2300;
+  (function frame(t) {
+    const el = t - t0;
+    x.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.vy += .38; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, Math.cos(p.r * 2));
+      x.globalAlpha = Math.max(0, 1 - el / LIFE); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore();
+    }
+    if (el < LIFE) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+function countUp(el, to, fmt = (v) => Math.round(v), ms = 900) {
+  if (!el) return;
+  if (reduceMotion()) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  (function f(t) {
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(to * e);
+    if (k < 1 && el.isConnected) requestAnimationFrame(f);
+  })(t0);
+}
+function bump(el, cls = 'bump') { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
 /* ---------------- storage ---------------- */
 function loadState() {
@@ -152,7 +211,13 @@ function modal(html) {
   bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
   document.body.append(bg);
-  const close = () => { bg.remove(); document.removeEventListener('keydown', kd); };
+  let closed = false;
+  const close = () => {
+    if (closed) return; closed = true;
+    document.removeEventListener('keydown', kd);
+    if (reduceMotion()) return bg.remove();
+    bg.classList.add('closing'); setTimeout(() => bg.remove(), 170);
+  };
   const kd = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', kd);
   bg.addEventListener('click', (e) => { if (e.target === bg || e.target.closest('[data-close]')) close(); });
@@ -197,11 +262,11 @@ function setStats(s) {
 function applyTheme() {
   const t = state.settings.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = t;
-  $('#themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#themeBtn').innerHTML = ic(t === 'dark' ? 'sun' : 'moon');
 }
 $('#themeBtn').onclick = () => {
   state.settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  save(); applyTheme();
+  save(); applyTheme(); bump($('#themeBtn'), 'pop');
 };
 applyTheme();
 
@@ -246,6 +311,10 @@ const MODES = {
   blitz: { min: 2, view: (s) => viewBlitz(s) },
 };
 function route() {
+  routeInner();
+  if (!reduceMotion()) app.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+function routeInner() {
   cleanups.forEach((f) => { try { f(); } catch (e) { /* ignore */ } });
   cleanups = [];
   if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -266,7 +335,7 @@ function route() {
   const mode = MODES[c];
   if (!mode) return viewNotFound();
   if (set.cards.length < mode.min) {
-    return render(`${modeHeader(set, '')}<div class="game-card"><div class="big">🃏</div><h2>Add a few more cards</h2><p class="muted">This mode needs at least ${mode.min} cards.</p><div class="row"><a class="btn primary" href="#/edit/${set.id}">Edit set</a></div></div>`);
+    return render(`${modeHeader(set, '')}<div class="game-card"><div class="big">${ic('cards')}</div><h2>Add a few more cards</h2><p class="muted">This mode needs at least ${mode.min} cards.</p><div class="row"><a class="btn primary" href="#/edit/${set.id}">Edit set</a></div></div>`);
   }
   mode.view(set);
 }
@@ -277,24 +346,37 @@ function viewHome() {
   const sets = [...state.sets].sort((x, y) => y.updated - x.updated);
   const tile = (s) => {
     const st = setStats(s);
-    return `<a class="tile" href="#/set/${s.id}" data-q="${esc((s.title + ' ' + s.description).toLowerCase())}"><h3>${esc(s.title)}</h3><span class="muted small">${plural(s.cards.length, 'term')}</span><div class="bar"><i style="width:${st.pct}%"></i></div><span class="muted small">${st.pct}% mastered</span></a>`;
+    return `<a class="tile paper ruled" href="#/set/${s.id}" data-q="${esc((s.title + ' ' + s.description).toLowerCase())}"><h3>${esc(s.title)}</h3><span class="meta">${plural(s.cards.length, 'term')}${st.pct ? `, ${st.pct}% mastered` : ''}</span><div class="bar"><i class="g" style="width:${st.pct}%"></i></div></a>`;
   };
+  const firstVisit = !state.settings.heroSeen;
+  state.settings.heroSeen = true; save();
   render(`
     <section class="hero">
       <div>
-        <h1>Study anything. <span class="accent">Free forever.</span></h1>
-        <p class="muted">Flashcards, Learn mode, practice tests and games. No ads, no account and no tracking. Your sets stay on this device.</p>
+        <h1>Flashcards that stay free.</h1>
+        <p>Make a set, then study it with flashcards, Learn mode, practice tests and three games. No ads, no account, and your cards never leave this device.</p>
         <div class="row">
-          <a class="btn primary lg" href="#/new">+ Create a set</a>
-          <button class="btn lg" id="importBtn">Import a file</button>
+          <a class="btn primary lg" href="#/new">Create a set</a>
+          <button class="btn lg" id="importBtn">${ic('upload')} Import a file</button>
           <input type="file" id="fileIn" accept=".json,.txt,.csv,.tsv" multiple hidden>
         </div>
       </div>
+      <div class="deck-demo${firstVisit && !reduceMotion() ? ' stacked' : ''}" id="demo" aria-hidden="true">
+        <div class="dc d1 paper"><div class="face">mitochondria</div></div>
+        <div class="dc d2 paper"><div class="face">el gato</div></div>
+        <div class="dc d3" id="demoCard"><div class="face paper">Click to flip</div><div class="face back paper ruled">That’s the whole idea. Paste cards from Quizlet, Sheets or Docs and start studying in under a minute.</div></div>
+        <span class="hint">Try the card</span>
+      </div>
     </section>
-    <div class="row between"><h2>Your sets <span class="muted">(${sets.length})</span></h2>${sets.length > 4 ? '<input class="input search" id="q" placeholder="Search your sets…" aria-label="Search sets">' : ''}</div>
-    <div class="grid" id="grid">${sets.map(tile).join('')}<a class="tile empty" href="#/new"><b>+ New set</b><span class="small">Type, paste or import cards</span></a></div>
-    <div class="row"><button class="btn ghost sm" id="backup">⤓ Back up all sets</button><span class="muted small">Sets are saved in this browser. Back up to move them to another device.</span></div>`);
+    <div class="home-head"><h2>Your sets</h2>${sets.length > 4 ? '<input class="input search" id="q" placeholder="Search your sets" aria-label="Search sets">' : ''}</div>
+    <div class="grid" id="grid">${sets.map(tile).join('')}<a class="tile empty" href="#/new"><span><b>New set</b><span class="small">Type, paste or import cards</span></span></a></div>
+    <div class="row backup-row"><button class="btn ghost sm" id="backup">${ic('download')} Back up all sets</button><span class="muted small">Sets are saved in this browser. A backup file moves them to another device.</span></div>`);
 
+  const demo = $('#demo');
+  if (demo.classList.contains('stacked')) later(() => demo.classList.remove('stacked'), 250);
+  $('#demoCard').onclick = (e) => e.currentTarget.classList.toggle('flipped');
+  // deal the tiles in once, in order
+  if (!reduceMotion()) $$('#grid .tile').forEach((t, k) => t.animate([{ opacity: 0, transform: 'translateY(16px) rotate(-1.5deg)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 120 + k * 45, easing: SPRING, fill: 'backwards' }));
   $('#importBtn').onclick = () => $('#fileIn').click();
   $('#fileIn').onchange = async (e) => {
     let added = 0;
@@ -337,26 +419,26 @@ function viewSet(set) {
   const st = setStats(set);
   const starred = set.cards.filter((c) => c.starred).length;
   const modes = [
-    ['flashcards', '🃏', 'Flashcards', 'Flip and sort cards'],
-    ['learn', '🧠', 'Learn', 'Adaptive practice'],
-    ['test', '📝', 'Test', 'Graded practice test'],
-    ['match', '🧩', 'Match', 'Race the clock'],
-    ['meteor', '☄️', 'Meteor', 'Type before impact'],
-    ['blitz', '⚡', 'Blitz', '60-second true/false'],
+    ['flashcards', 'cards', 'Flashcards', 'Flip and sort cards'],
+    ['learn', 'learn', 'Learn', 'Adaptive practice'],
+    ['test', 'test', 'Test', 'Graded practice test'],
+    ['match', 'match', 'Match', 'Race the clock'],
+    ['meteor', 'meteor', 'Meteor', 'Type before impact'],
+    ['blitz', 'blitz', 'Blitz', '60 seconds of true or false'],
   ];
   const best = (k) => {
     const v = set.best?.[k];
     if (v == null) return '';
     return `<em>Best: ${k === 'match' ? fmtTime(v) : v}</em>`;
   };
-  const row = (c) => `<li data-id="${c.id}"><span class="lvl lvl-${c.m >= 3 ? 2 : c.seen ? 1 : 0}"></span><div class="t">${esc(c.term)}</div><div class="d">${esc(c.def)}</div><div class="acts"><button class="icon" data-act="speak" title="Read aloud" aria-label="Read aloud">🔊</button><button class="icon star${c.starred ? ' on' : ''}" data-act="star" title="Star" aria-label="Star">★</button></div></li>`;
+  const row = (c) => `<li data-id="${c.id}"><span class="lvl lvl-${c.m >= 3 ? 2 : c.seen ? 1 : 0}"></span><div class="t">${esc(c.term)}</div><div class="d">${esc(c.def)}</div><div class="acts"><button class="icon" data-act="speak" title="Read aloud" aria-label="Read aloud">${ic('speak')}</button><button class="icon star${c.starred ? ' on' : ''}" data-act="star" title="Star" aria-label="Star">${ic('star')}</button></div></li>`;
   let filter = 'all';
   render(`
     <div class="set-head">
       <div><h1>${esc(set.title)}</h1>${set.description ? `<p class="muted">${esc(set.description)}</p>` : ''}<span class="muted small">${plural(set.cards.length, 'term')}</span></div>
       <div class="row" style="align-items:flex-start">
-        <a class="btn" href="#/edit/${set.id}">✎ Edit</a>
-        <button class="btn" id="share">🔗 Share</button>
+        <a class="btn" href="#/edit/${set.id}">${ic('edit')} Edit</a>
+        <button class="btn" id="share">${ic('link')} Share</button>
         <div class="menu-wrap"><button class="btn" id="more" aria-haspopup="true">More ▾</button>
           <div class="menu" id="menu" hidden>
             <button data-act="json">Export as JSON</button>
@@ -369,14 +451,14 @@ function viewSet(set) {
         </div>
       </div>
     </div>
-    <div class="modes">${modes.map(([k, i, t, d]) => `<a class="mode" href="#/set/${set.id}/${k}"><span class="mi">${i}</span><b>${t}</b><small>${d}</small>${best(k)}</a>`).join('')}</div>
+    <div class="modes">${modes.map(([k, i, t, d]) => `<a class="mode" href="#/set/${set.id}/${k}"><span class="mi">${ic(i)}</span><b>${t}</b><small>${d}</small>${best(k)}</a>`).join('')}</div>
     <div class="progress-card">
-      <div class="stat"><b>${st.fresh}</b><span>Not studied</span></div>
-      <div class="stat y"><b>${st.learning}</b><span>Still learning</span></div>
-      <div class="stat g"><b>${st.mastered}</b><span>Mastered</span></div>
+      <div class="stat"><b>${st.fresh}</b><span>not studied</span></div>
+      <div class="stat y"><b>${st.learning}</b><span>still learning</span></div>
+      <div class="stat g"><b>${st.mastered}</b><span>mastered</span></div>
     </div>
-    <div class="bar" style="margin-bottom:24px"><i class="g" style="width:${(st.mastered / st.n) * 100}%"></i><i class="y" style="width:${(st.learning / st.n) * 100}%"></i></div>
-    <div class="row between"><h2>Terms</h2><div class="seg" id="seg"><button class="on" data-f="all">All</button><button data-f="star">★ Starred (<span id="starN">${starred}</span>)</button></div></div>
+    <div class="bar" style="margin-bottom:30px"><i class="g" style="width:${(st.mastered / st.n) * 100}%"></i><i class="y" style="width:${(st.learning / st.n) * 100}%"></i></div>
+    <div class="row between"><h2>Terms</h2><div class="seg" id="seg"><button class="on" data-f="all">All</button><button data-f="star">Starred (<span id="starN">${starred}</span>)</button></div></div>
     <ul class="terms" id="terms">${set.cards.map(row).join('')}</ul>
     <div class="row center"><a class="btn" href="#/edit/${set.id}">Add or remove terms</a></div>`);
 
@@ -387,7 +469,7 @@ function viewSet(set) {
     const card = set.cards.find((c) => c.id === b.closest('li').dataset.id);
     if (b.dataset.act === 'speak') speak(`${card.term}. ${card.def}`);
     if (b.dataset.act === 'star') {
-      card.starred = !card.starred; b.classList.toggle('on', card.starred); save();
+      card.starred = !card.starred; b.classList.toggle('on', card.starred); save(); if (card.starred) bump(b, 'pop');
       $('#starN').textContent = set.cards.filter((c) => c.starred).length;
       applyFilter();
     }
@@ -436,13 +518,13 @@ async function viewImport(data) {
   render('<p class="muted center">Opening shared set…</p>');
   let set;
   try { set = await decodeSet(data); } catch (e) {
-    return render(`<div class="game-card"><div class="big">🤔</div><h2>That link didn’t work</h2><p class="muted">It may have been cut off when it was copied. Ask for the link again.</p><div class="row"><a class="btn primary" href="#/">Go to my sets</a></div></div>`);
+    return render(`<div class="game-card"><div class="big">${ic('broken')}</div><h2>That link didn’t work</h2><p class="muted">It may have been cut off when it was copied. Ask for the link again.</p><div class="row"><a class="btn primary" href="#/">Go to my sets</a></div></div>`);
   }
-  render(`<div class="game-card" style="max-width:680px;text-align:left">
+  render(`<div class="game-card paper" style="max-width:680px;text-align:left">
     <span class="muted small">Someone shared a set with you</span>
     <h1>${esc(set.title)}</h1>${set.description ? `<p class="muted">${esc(set.description)}</p>` : ''}
     <p><b>${plural(set.cards.length, 'term')}</b></p>
-    <ul class="summary-list">${set.cards.slice(0, 6).map((c) => `<li><span></span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`).join('')}</ul>
+    <ul class="summary-list">${set.cards.slice(0, 6).map((c) => `<li><span class="dot ok"></span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`).join('')}</ul>
     ${set.cards.length > 6 ? `<p class="muted small">…and ${set.cards.length - 6} more</p>` : ''}
     <div class="row" style="justify-content:flex-start"><button class="btn primary lg" id="add">Add to my sets</button><a class="btn ghost" href="#/">Cancel</a></div></div>`);
   $('#add').onclick = () => { state.sets.push(set); save(); toast('Set added'); location.hash = `#/set/${set.id}`; };
@@ -452,10 +534,10 @@ async function viewImport(data) {
 function viewEditor(set) {
   const isNew = !set;
   const startCards = set ? set.cards : [{}, {}, {}, {}, {}];
-  const rowHtml = (c = {}) => `<li class="erow" data-id="${esc(c.id || '')}"><div class="erow-num"></div>
+  const rowHtml = (c = {}) => `<li class="erow paper" data-id="${esc(c.id || '')}"><div class="erow-num"></div>
     <textarea class="input t" rows="1" placeholder="Term" aria-label="Term">${esc(c.term || '')}</textarea>
     <textarea class="input d" rows="1" placeholder="Definition" aria-label="Definition">${esc(c.def || '')}</textarea>
-    <div class="erow-acts"><button class="icon" data-act="up" title="Move up" tabindex="-1">↑</button><button class="icon" data-act="down" title="Move down" tabindex="-1">↓</button><button class="icon" data-act="del" title="Delete card" tabindex="-1">✕</button></div></li>`;
+    <div class="erow-acts"><button class="icon" data-act="up" title="Move up" tabindex="-1">${ic('up')}</button><button class="icon" data-act="down" title="Move down" tabindex="-1">${ic('down')}</button><button class="icon" data-act="del" title="Delete card" tabindex="-1">${ic('trash')}</button></div></li>`;
   render(`
     <div class="row between"><h1>${isNew ? 'Create a new set' : 'Edit set'}</h1>
       <div class="row"><a class="btn ghost" href="${isNew ? '#/' : `#/set/${set.id}`}" id="cancel">Cancel</a><button class="btn primary" data-save>${isNew ? 'Create' : 'Save'}</button></div></div>
@@ -464,7 +546,7 @@ function viewEditor(set) {
       <textarea class="input" id="desc" rows="2" placeholder="Description (optional)" aria-label="Description">${esc(set?.description || '')}</textarea>
     </div>
     <details class="importer"${isNew ? '' : ''}>
-      <summary>⤓ Import from Quizlet, Word, Excel, Google Docs…</summary>
+      <summary>Import from Quizlet, Word, Excel or Google Docs</summary>
       <p class="muted small">Paste one card per line. On Quizlet: open a set → ⋯ → Export → Copy text, then paste here.</p>
       <textarea class="input mono" id="bulk" rows="6" placeholder="Word 1&#9;Definition 1&#10;Word 2&#9;Definition 2"></textarea>
       <div class="row" style="margin-top:10px">
@@ -476,7 +558,7 @@ function viewEditor(set) {
         <button class="btn" id="bulkAdd" disabled>Add cards</button>
       </div>
     </details>
-    <div class="row between" style="margin-bottom:10px"><span class="muted small">Tip: press Tab in the last definition to add a new card · ${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}+Enter to save</span><button class="btn ghost sm" id="swap">⇄ Swap terms and definitions</button></div>
+    <div class="row between" style="margin-bottom:10px"><span class="muted small">Press Tab in the last definition to add a card, or ${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}+Enter to save.</span><button class="btn ghost sm" id="swap">Swap terms and definitions</button></div>
     <ol class="rows" id="rows">${startCards.map(rowHtml).join('')}</ol>
     <button class="btn add-row" id="addRow">+ Add card</button>
     <div class="row end"><button class="btn primary lg" data-save>${isNew ? 'Create set' : 'Save changes'}</button></div>`);
@@ -505,9 +587,19 @@ function viewEditor(set) {
   rows.onclick = (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const li = b.closest('.erow'); dirty = true;
-    if (b.dataset.act === 'del') { li.remove(); if (!rows.children.length) addRow(); }
-    if (b.dataset.act === 'up' && li.previousElementSibling) li.previousElementSibling.before(li);
-    if (b.dataset.act === 'down' && li.nextElementSibling) li.nextElementSibling.after(li);
+    if (b.dataset.act === 'del') {
+      if (rows.children.length === 1) { $$('textarea', li).forEach((t) => { t.value = ''; }); return; }
+      li.classList.add('leaving'); li.style.pointerEvents = 'none';
+      setTimeout(() => li.remove(), reduceMotion() ? 0 : 190);
+    }
+    const flipMove = (fn) => {
+      const sib = $$('.erow', rows); const before = new Map(sib.map((r) => [r, r.getBoundingClientRect().top]));
+      fn();
+      if (reduceMotion()) return;
+      sib.forEach((r) => { const dy = before.get(r) - r.getBoundingClientRect().top; if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 320, easing: SPRING }); });
+    };
+    if (b.dataset.act === 'up' && li.previousElementSibling) flipMove(() => li.previousElementSibling.before(li));
+    if (b.dataset.act === 'down' && li.nextElementSibling) flipMove(() => li.nextElementSibling.after(li));
   };
   rows.onkeydown = (e) => {
     if (e.key === 'Tab' && !e.shiftKey && e.target.matches('.d') && e.target.closest('.erow') === rows.lastElementChild) { e.preventDefault(); addRow(); }
@@ -586,103 +678,152 @@ function viewFlashcards(set) {
   if (!pool.length) { pool = set.cards; S.fcStarred = false; }
   let order = fcOverride || (S.fcShuffle ? shuffle(pool) : [...pool]);
   fcOverride = null;
-  let i = 0, flipped = false, known = [], learning = [], history = [];
+  let i = 0, flipped = false, known = [], learning = [], history = [], busy = false;
+  const THRESH = 110;
 
   render(`${modeHeader(set, 'Flashcards')}
     <div class="fc-wrap" id="fcWrap">
-      <div class="fc-progress"><span id="fcCount"></span><div class="bar"><i id="fcBar"></i></div><span class="small"><span style="color:var(--bad)" id="nLearn">0</span> · <span style="color:var(--good)" id="nKnow">0</span></span></div>
-      <div class="fc-stage">
+      <div class="fc-progress"><span id="fcCount"></span><div class="bar"><i id="fcBar"></i></div><span class="tally"><span class="tl" id="nLearn" title="Still learning">0</span><span class="tk" id="nKnow" title="Know it">0</span></span></div>
+      <div class="fc-stage" id="fcStage">
         <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard. Press space to flip.">
           <div class="fc-inner">
             <div class="fc-face fc-front"><span class="fc-label" id="lblF"></span><div class="fc-text" id="fcFront"></div></div>
-            <div class="fc-face fc-back"><span class="fc-label" id="lblB"></span><div class="fc-text" id="fcBack"></div></div>
+            <div class="fc-face fc-back ruled"><span class="fc-label" id="lblB"></span><div class="fc-text" id="fcBack"></div></div>
           </div>
+          <span class="fc-stamp k" id="stK">Know it</span><span class="fc-stamp l" id="stL">Still learning</span>
+          <div class="fc-tools"><button class="icon" id="fcSpeak" title="Read aloud" aria-label="Read aloud">${ic('speak')}</button><button class="icon fc-star" id="fcStar" title="Star (S)" aria-label="Star">${ic('star')}</button></div>
         </div>
-        <div class="fc-tools"><button class="icon" id="fcSpeak" title="Read aloud" aria-label="Read aloud">🔊</button><button class="icon fc-star" id="fcStar" title="Star (S)" aria-label="Star">★</button></div>
       </div>
       <div class="fc-controls">
-        <button class="btn bad" id="fcNo">✗ Still learning <span class="muted small">←</span></button>
-        <button class="btn" id="fcFlip">Flip <span class="muted small">space</span></button>
-        <button class="btn good" id="fcYes">✓ Know it <span class="muted small">→</span></button>
+        <button class="btn bad" id="fcNo">${ic('x')} Still learning <kbd>←</kbd></button>
+        <button class="btn" id="fcFlip">Flip <kbd>Space</kbd></button>
+        <button class="btn good" id="fcYes">${ic('check')} Know it <kbd>→</kbd></button>
       </div>
       <div class="row center">
-        <button class="btn ghost sm" id="fcUndo">↶ Undo</button>
+        <button class="btn ghost sm" id="fcUndo">${ic('undo')} Undo</button>
         <label class="chk"><input type="checkbox" id="optShuffle"${S.fcShuffle ? ' checked' : ''}> Shuffle</label>
         <label class="chk"><input type="checkbox" id="optStar"${S.fcStarred ? ' checked' : ''}> Starred only</label>
         <label class="chk"><input type="checkbox" id="optDef"${S.fcDefFirst ? ' checked' : ''}> Definition first</label>
       </div>
+      <p class="muted small center" style="margin-top:14px">Click the card to flip it. Drag it right if you know it, left if you’re still learning.</p>
     </div>`);
 
-  const fc = $('#fc');
-  const show = () => {
+  const fc = $('#fc'), stage = $('#fcStage');
+  const setStamp = (dx) => {
+    $('#stK').style.opacity = Math.max(0, Math.min(1, dx / THRESH));
+    $('#stL').style.opacity = Math.max(0, Math.min(1, -dx / THRESH));
+  };
+  const updateTop = () => {
+    $('#fcCount').textContent = `${Math.min(i + 1, order.length)} / ${order.length}`;
+    $('#fcBar').style.width = `${(i / order.length) * 100}%`;
+    $('#nLearn').textContent = learning.length; $('#nKnow').textContent = known.length;
+    stage.classList.toggle('empty', order.length - i <= 1);
+  };
+  /** Put card i on the table. from: 'deck' (rises from the stack) or -1/1 (slides back in from that side, for undo). */
+  const show = (from = 'deck') => {
     if (i >= order.length) return finish();
     const c = order[i];
     const [f, b, lf, lb] = S.fcDefFirst ? [c.def, c.term, 'Definition', 'Term'] : [c.term, c.def, 'Term', 'Definition'];
-    fc.classList.add('no-anim'); fc.classList.remove('flipped', 'swipe-good', 'swipe-bad'); flipped = false;
+    fc.classList.add('no-anim'); fc.classList.remove('flipped'); flipped = false;
     $('#fcFront').textContent = f; $('#fcFront').className = 'fc-text ' + sizeClass(f);
     $('#fcBack').textContent = b; $('#fcBack').className = 'fc-text ' + sizeClass(b);
     $('#lblF').textContent = lf; $('#lblB').textContent = lb;
-    requestAnimationFrame(() => requestAnimationFrame(() => fc.classList.remove('no-anim')));
+    void fc.offsetWidth; fc.classList.remove('no-anim');
     $('#fcStar').classList.toggle('on', c.starred);
-    $('#fcCount').textContent = `${i + 1} / ${order.length}`;
-    $('#fcBar').style.width = `${(i / order.length) * 100}%`;
-    $('#nLearn').textContent = learning.length; $('#nKnow').textContent = known.length;
+    setStamp(0); updateTop();
+    if (reduceMotion()) return;
+    const start = from === 'deck' ? 'translate(6px, 8px) rotate(1deg) scale(.97)' : `translateX(${from * 120}%) rotate(${from * 16}deg)`;
+    fc.animate([{ transform: start, opacity: from === 'deck' ? .6 : 0 }, { transform: 'none', opacity: 1 }], { duration: from === 'deck' ? 380 : 420, easing: SPRING });
   };
-  const flip = () => { flipped = !flipped; fc.classList.toggle('flipped', flipped); };
-  const mark = (good) => {
-    if (i >= order.length) return;
+  const flip = () => {
+    if (busy || i >= order.length) return;
+    flipped = !flipped; fc.classList.toggle('flipped', flipped);
+  };
+  const springBack = () => {
+    fc.style.transition = 'transform .5s ' + SPRING; fc.style.transform = '';
+    setStamp(0);
+    setTimeout(() => { fc.style.transition = ''; }, 500);
+  };
+  const mark = (good, fromDx = 0) => {
+    if (busy || i >= order.length) return;
+    busy = true;
     const c = order[i];
     history.push({ i, good, prevM: c.m, prevSeen: c.seen });
     (good ? known : learning).push(c);
     if (good) bumpMastery(c, true, 2); else { c.seen = true; c.m = Math.min(c.m, 1); }
     save();
-    fc.classList.add(good ? 'swipe-good' : 'swipe-bad');
-    i++;
-    later(show, 160);
+    const dir = good ? 1 : -1;
+    $('#nLearn').textContent = learning.length; $('#nKnow').textContent = known.length;
+    bump(good ? $('#nKnow') : $('#nLearn'));
+    setStamp(dir * THRESH);
+    const done = () => { fc.style.transform = ''; fc.style.transition = ''; i++; busy = false; show(); };
+    if (reduceMotion()) return done();
+    const start = fromDx ? `translateX(${fromDx}px) rotate(${fromDx / 18}deg)` : 'none';
+    fc.style.transition = 'none'; fc.style.transform = '';
+    const anim = fc.animate([{ transform: start, opacity: 1 }, { transform: `translateX(${dir * 135}%) translateY(30px) rotate(${dir * 22}deg)`, opacity: 0 }], { duration: fromDx ? 260 : 340, easing: 'cubic-bezier(.45,0,.75,.4)', fill: 'forwards' });
+    anim.onfinish = () => { anim.cancel(); done(); };
   };
   const undo = () => {
-    const h = history.pop(); if (!h) return;
+    if (busy) return;
+    const h = history.pop(); if (!h) return toast('Nothing to undo');
     const c = order[h.i];
     (h.good ? known : learning).pop();
     c.m = h.prevM; c.seen = h.prevSeen; save();
     i = h.i;
-    show();
+    show(h.good ? 1 : -1);
   };
+
+  // drag / swipe (mouse, pen and touch)
+  let drag = null;
+  fc.addEventListener('pointerdown', (e) => {
+    if (busy || e.button > 0 || e.target.closest('.fc-tools')) return;
+    drag = { x: e.clientX, dx: 0, moved: false };
+    fc.setPointerCapture(e.pointerId);
+  });
+  fc.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) { drag.moved = true; fc.classList.add('dragging'); }
+    drag.dx = dx;
+    fc.style.transition = 'none';
+    fc.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    setStamp(dx);
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    fc.classList.remove('dragging');
+    if (!d.moved) { if (e.type === 'pointerup') flip(); return; }
+    if (Math.abs(d.dx) > THRESH) mark(d.dx > 0, d.dx); else springBack();
+  };
+  fc.addEventListener('pointerup', endDrag);
+  fc.addEventListener('pointercancel', endDrag);
+
   function finish() {
-    $('#fcBar').style.width = '100%';
-    const wrap = $('#fcWrap');
-    wrap.innerHTML = `<div class="game-card"><div class="big">${learning.length ? '💪' : '🎉'}</div>
-      <h2>${learning.length ? 'Nice work — keep going!' : 'You know them all!'}</h2>
-      <p class="muted"><b style="color:var(--good)">${known.length}</b> known · <b style="color:var(--bad)">${learning.length}</b> still learning</p>
-      <div class="row">${learning.length ? `<button class="btn primary" id="again">Study ${plural(learning.length, 'card')} again</button>` : ''}
-      <button class="btn" id="restart">Restart all</button><a class="btn" href="#/set/${set.id}/learn">Try Learn mode</a></div></div>`;
-    $('#again')?.addEventListener('click', () => { const next = S.fcShuffle ? shuffle(learning) : learning; restartWith(next); });
+    const all = !learning.length;
+    $('#fcWrap').innerHTML = `<div class="game-card"><div class="big">${ic(all ? 'trophy' : 'cards')}</div>
+      <h2>${all ? 'You know every card' : 'Round finished'}</h2>
+      <p class="muted"><b style="color:var(--good)">${known.length}</b> known, <b style="color:var(--bad)">${learning.length}</b> still learning</p>
+      <div class="row">${learning.length ? `<button class="btn primary" id="again">Study the ${plural(learning.length, 'card')} you missed</button>` : ''}
+      <button class="btn" id="restart">Start over</button><a class="btn" href="#/set/${set.id}/learn">Try Learn mode</a></div></div>`;
+    if (all) confetti();
+    $('#again')?.addEventListener('click', () => { fcOverride = S.fcShuffle ? shuffle(learning) : learning; route(); });
     $('#restart').onclick = () => route();
   }
-  function restartWith(cards) { fcOverride = cards; route(); }
   const optChange = (key) => (e) => { S[key] = e.target.checked; save(); route(); };
   $('#optShuffle').onchange = optChange('fcShuffle');
   $('#optStar').onchange = (e) => { if (e.target.checked && !set.cards.some((c) => c.starred)) { e.target.checked = false; return toast('Star some cards first (press S on a card)'); } optChange('fcStarred')(e); };
   $('#optDef').onchange = (e) => { S.fcDefFirst = e.target.checked; save(); show(); };
-  fc.onclick = flip;
   $('#fcFlip').onclick = flip;
   $('#fcYes').onclick = () => mark(true);
   $('#fcNo').onclick = () => mark(false);
   $('#fcUndo').onclick = undo;
   $('#fcSpeak').onclick = () => { const c = order[i]; if (c) speak(flipped !== !!S.fcDefFirst ? c.def : c.term); };
-  $('#fcStar').onclick = () => { const c = order[i]; if (!c) return; c.starred = !c.starred; save(); $('#fcStar').classList.toggle('on', c.starred); };
-
-  // swipe on touch devices
-  let sx = null;
-  listen(fc, 'touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  listen(fc, 'touchend', (e) => {
-    if (sx == null) return;
-    const dx = e.changedTouches[0].clientX - sx; sx = null;
-    if (Math.abs(dx) > 70) { e.preventDefault(); mark(dx > 0); }
-  });
+  $('#fcStar').onclick = () => { const c = order[i]; if (!c) return; c.starred = !c.starred; save(); $('#fcStar').classList.toggle('on', c.starred); if (c.starred) bump($('#fcStar'), 'pop'); };
   listen(document, 'keydown', (e) => {
     if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || !$('#fc')) return;
-    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); flip(); }
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); flip(); }
     else if (e.key === 'ArrowRight') mark(true);
     else if (e.key === 'ArrowLeft') mark(false);
     else if (e.key.toLowerCase() === 's') $('#fcStar').click();
@@ -744,12 +885,12 @@ function viewLearn(set) {
     }
     save(); updateTop();
   };
-  const header = (kind) => `<div class="q-kind"><span>${kind}</span><button class="icon" id="qSpeak" title="Read aloud" aria-label="Read aloud">🔊</button></div>`;
+  const header = (kind) => `<div class="q-kind"><span>${kind}</span><button class="icon" id="qSpeak" title="Read aloud" aria-label="Read aloud">${ic('speak')}</button></div>`;
   const bindSpeak = (c) => { $('#qSpeak').onclick = () => speak(promptOf(c)); };
 
   function askMC(c, options) {
     const right = answerOf(c);
-    stage.innerHTML = `<div class="q-card">${header(ansWith() === 'def' ? 'Term' : 'Definition')}
+    stage.innerHTML = `<div class="q-card enter">${header(ansWith() === 'def' ? 'Term' : 'Definition')}
       <div class="q-prompt">${esc(promptOf(c))}</div>
       <p class="muted small">Choose the matching ${ansWith() === 'def' ? 'definition' : 'term'}</p>
       <div class="opts">${options.map((o, k) => `<button class="opt" data-k="${k}"><kbd>${k + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>
@@ -760,7 +901,7 @@ function viewLearn(set) {
       if (answered || k == null || !options[k]) return;
       answered = true;
       const ok = norm(options[k]) === norm(right);
-      $$('.opt', stage).forEach((b, j) => { b.disabled = true; if (norm(options[j]) === norm(right)) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+      $$('.opt', stage).forEach((b, j) => { b.disabled = true; if (norm(options[j]) === norm(right)) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); else b.classList.add('dim'); });
       record(c, ok);
       feedback(ok, ok ? null : right);
     };
@@ -769,7 +910,7 @@ function viewLearn(set) {
   }
   function askWritten(c) {
     const right = answerOf(c);
-    stage.innerHTML = `<div class="q-card">${header(ansWith() === 'def' ? 'Term' : 'Definition')}
+    stage.innerHTML = `<div class="q-card enter">${header(ansWith() === 'def' ? 'Term' : 'Definition')}
       <div class="q-prompt">${esc(promptOf(c))}</div>
       <form class="write-row" id="wf" autocomplete="off"><input class="input" id="win" placeholder="Type the ${ansWith() === 'def' ? 'definition' : 'term'}" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="btn primary">Answer</button></form>
       <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="idk">Don’t know?</button></div>
@@ -797,12 +938,12 @@ function viewLearn(set) {
   function feedback(ok, right, label, override, given) {
     const fb = $('#fb');
     if (ok && !right) {
-      fb.innerHTML = `<div class="feedback ok">✓ ${['Nice!', 'Correct!', 'You got it!', 'Great job!'][Math.floor(Math.random() * 4)]}</div>`;
-      later(next, 800);
+      fb.innerHTML = `<div class="feedback ok">${['Nice.', 'Correct.', 'You got it.', 'Exactly right.'][Math.floor(Math.random() * 4)]}</div>`;
+      later(next, 850);
       keyHandler = null;
       return;
     }
-    fb.innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}"><div>${ok ? `✓ ${label}` : given ? '✗ Not quite' : 'Study this one'}<div class="ans">Correct answer: ${esc(right)}</div>${given && !ok ? `<div class="ans muted small">You said: ${esc(given)}</div>` : ''}</div>
+    fb.innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}"><div>${ok ? label : given ? 'Not quite' : 'Study this one'}<div class="ans">Correct answer: <mark>${esc(right)}</mark></div>${given && !ok ? `<div class="ans muted small">You said: ${esc(given)}</div>` : ''}</div>
       <div class="row">${override ? '<button class="btn ghost sm" id="ovr">I was right</button>' : ''}<button class="btn primary" id="cont">Continue ↵</button></div></div>`;
     $('#cont').focus();
     $('#cont').onclick = next;
@@ -816,8 +957,8 @@ function viewLearn(set) {
     if (!remaining) return complete();
     const seen = new Map();
     results.forEach((r) => { if (!seen.has(r.c.id)) seen.set(r.c.id, r.ok); });
-    stage.innerHTML = `<div class="q-card"><h2>Round ${roundNo} done</h2><p class="muted">${remaining} ${remaining === 1 ? 'term' : 'terms'} left to master. Here’s what you studied:</p>
-      <ul class="summary-list">${[...seen].map(([id, ok]) => { const c = pool.find((x) => x.id === id); return `<li><span>${ok ? '✅' : '🔁'}</span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`; }).join('')}</ul>
+    stage.innerHTML = `<div class="q-card enter"><h2>Round ${roundNo} done</h2><p class="muted">${remaining} ${remaining === 1 ? 'term' : 'terms'} left to master. Here’s what you studied:</p>
+      <ul class="summary-list">${[...seen].map(([id, ok]) => { const c = pool.find((x) => x.id === id); return `<li><span class="dot${ok ? ' ok' : ''}"></span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`; }).join('')}</ul>
       <div class="row end"><button class="btn primary" id="go">Continue to round ${roundNo + 1} ↵</button></div></div>`;
     $('#go').focus();
     $('#go').onclick = nextRound;
@@ -825,7 +966,8 @@ function viewLearn(set) {
   function complete() {
     keyHandler = null;
     updateTop();
-    stage.innerHTML = `<div class="game-card"><div class="big">🏆</div><h2>You’ve mastered all ${pool.length} terms!</h2><p class="muted">Lock it in with a practice test, or play a game.</p>
+    confetti();
+    stage.innerHTML = `<div class="game-card"><div class="big">${ic('trophy')}</div><h2>You’ve mastered all ${pool.length} terms</h2><p class="muted">Lock it in with a practice test, or play a game.</p>
       <div class="row"><a class="btn primary" href="#/set/${set.id}/test">Take a test</a><a class="btn" href="#/set/${set.id}/match">Play Match</a><button class="btn" id="again">Learn again</button></div></div>`;
     $('#again').onclick = () => route();
   }
@@ -919,12 +1061,15 @@ function viewTest(set) {
       const prevBest = set.best.test;
       if (prevBest == null || pct > prevBest) { set.best.test = pct; save(); }
       $('#submit').remove();
-      $('#result').innerHTML = `<div class="q-card result-head" style="margin-bottom:20px"><div class="score-ring" style="--p:${pct}"><b>${pct}%</b></div>
-        <div><h2>${pct >= 90 ? 'Outstanding! 🎉' : pct >= 70 ? 'Nice work! 👏' : pct >= 50 ? 'Getting there 💪' : 'Keep practicing 📚'}</h2>
+      $('#result').innerHTML = `<div class="q-card enter result-head" style="margin-bottom:20px"><div class="score-ring" id="ring"><b id="ringN">0%</b></div>
+        <div><h2>${pct >= 90 ? 'Outstanding' : pct >= 70 ? 'Nice work' : pct >= 50 ? 'Getting there' : 'Keep practicing'}</h2>
         <p class="muted">${correct} correct · ${qs.length - correct} incorrect</p>
         <div class="row"><button class="btn primary" id="retake">New test</button><a class="btn" href="#/set/${set.id}/learn">Practice with Learn</a></div></div></div>`;
       $('#retake').onclick = () => route();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+      requestAnimationFrame(() => requestAnimationFrame(() => { $('#ring').style.setProperty('--p', pct); }));
+      countUp($('#ringN'), pct, (v) => Math.round(v) + '%', 1100);
+      if (pct >= 90) later(confetti, 500);
     }
   }
 }
@@ -933,7 +1078,7 @@ function viewTest(set) {
 function viewMatch(set) {
   const best = set.best.match;
   render(`${modeHeader(set, 'Match')}
-    <div id="stage"><div class="game-card"><div class="big">🧩</div><h2>Ready to play?</h2>
+    <div id="stage"><div class="game-card"><div class="big">${ic('match')}</div><h2>Ready to play?</h2>
       <p class="muted">Match each term to its definition as fast as you can. Wrong matches add 1 second.</p>
       ${best != null ? `<p><b>Your best: ${fmtTime(best)}</b></p>` : ''}
       <div class="row"><button class="btn primary lg" id="start">Start game</button></div></div></div>`);
@@ -944,7 +1089,7 @@ function viewMatch(set) {
     const pick = shuffle(set.cards).slice(0, 6);
     const tiles = shuffle(pick.flatMap((c) => [{ c, kind: 't', text: c.term }, { c, kind: 'd', text: c.def }]));
     $('#stage').innerHTML = `<div class="match-bar"><span class="timer" id="timer">0.0s</span><span class="muted" id="pen"></span></div>
-      <div class="match-grid">${tiles.map((t, k) => `<button class="mt" data-k="${k}">${esc(t.text)}</button>`).join('')}</div>`;
+      <div class="match-grid">${tiles.map((t, k) => `<button class="mt" data-k="${k}" style="animation-delay:${k * 35}ms">${esc(t.text)}</button>`).join('')}</div>`;
     const t0 = performance.now();
     let penalty = 0, sel = null, left = pick.length, running = true, raf;
     const tick = () => { if (!running) return; $('#timer').textContent = fmtTime(performance.now() - t0 + penalty); raf = requestAnimationFrame(tick); };
@@ -960,12 +1105,12 @@ function viewMatch(set) {
         const a = tiles[sel], b = tiles[k], ea = els[sel];
         sel = null; ea.classList.remove('sel');
         if (isPair(a, b)) {
-          [ea, el].forEach((x) => { x.classList.add('good'); setTimeout(() => x.classList.add('gone'), 150); });
+          [ea, el].forEach((x) => { x.style.animation = 'none'; x.classList.add('good'); setTimeout(() => x.classList.add('gone'), 180); });
           if (--left === 0) finish(performance.now() - t0 + penalty);
         } else {
           penalty += 1000;
           $('#pen').textContent = `+${penalty / 1000}s penalty`;
-          [ea, el].forEach((x) => { x.classList.remove('bad'); void x.offsetWidth; x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 400); });
+          [ea, el].forEach((x) => { x.style.animationDelay = '0ms'; bump(x, 'bad'); setTimeout(() => x.classList.remove('bad'), 420); });
         }
       };
     });
@@ -974,9 +1119,11 @@ function viewMatch(set) {
       const record = set.best.match == null || ms < set.best.match;
       if (record) { set.best.match = Math.round(ms); save(); }
       later(() => {
-        $('#stage').innerHTML = `<div class="game-card">${record ? '<span class="record">New record!</span>' : ''}<div class="big">⏱️</div><h2>${fmtTime(ms)}</h2>
+        if (record) confetti();
+        $('#stage').innerHTML = `<div class="game-card">${record ? '<span class="record">New record</span>' : ''}<div class="big">${ic('clock')}</div><div class="score-big" id="mtime">0.0s</div>
           <p class="muted">${record ? 'Your fastest time yet.' : `Your best is ${fmtTime(set.best.match)}. Can you beat it?`}</p>
           <div class="row"><button class="btn primary lg" id="again">Play again</button><a class="btn lg" href="#/set/${set.id}">Done</a></div></div>`;
+        countUp($('#mtime'), ms, fmtTime, 700);
         $('#again').onclick = play; $('#again').focus();
       }, 350);
     }
@@ -987,7 +1134,7 @@ function viewMatch(set) {
 function viewMeteor(set) {
   const startScreen = () => {
     render(`${modeHeader(set, 'Meteor', answerWithSelect())}
-      <div class="game-card"><div class="big">☄️</div><h2>Protect the planet</h2>
+      <div class="game-card"><div class="big">${ic('meteor')}</div><h2>Protect the planet</h2>
         <p class="muted">Meteors fall carrying a ${ansWith() === 'def' ? 'term' : 'definition'}. Type the matching ${ansWith() === 'def' ? 'definition' : 'term'} and press Enter to destroy them before they hit. You have 3 lives, and it speeds up as you level up.</p>
         ${set.best.meteor != null ? `<p><b>High score: ${set.best.meteor}</b></p>` : ''}
         <div class="row"><button class="btn primary lg" id="start">Start game</button></div></div>`);
@@ -1081,6 +1228,7 @@ function viewMeteor(set) {
       meteors = meteors.filter((x) => x !== m);
       m.el.remove();
       lives--; updHud();
+      bump(space, 'quake'); bump($('.ground', space), 'hit');
       missed.set(m.c.id, m.c);
       bumpMastery(m.c, false); save();
       paused = true;
@@ -1120,10 +1268,12 @@ function viewMeteor(set) {
       if (record && score > 0) { set.best.meteor = score; save(); }
       const miss = [...missed.values()];
       render(`${modeHeader(set, 'Meteor')}
-        <div class="game-card">${record && score > 0 ? '<span class="record">New high score!</span>' : ''}<div class="big">💥</div><h2>Score: ${score}</h2>
+        <div class="game-card">${record && score > 0 ? '<span class="record">New high score</span>' : ''}<div class="big">${ic('meteor')}</div><div class="score-big" id="msc">0</div>
         <p class="muted">Level ${level} · ${correct} destroyed${set.best.meteor != null ? ` · High score ${set.best.meteor}` : ''}</p>
-        ${miss.length ? `<p style="text-align:left;margin-top:16px"><b>Review these:</b></p><ul class="summary-list" style="text-align:left">${miss.map((c) => `<li><span>🔁</span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`).join('')}</ul>` : ''}
+        ${miss.length ? `<p style="text-align:left;margin-top:16px"><b>Review these</b></p><ul class="summary-list" style="text-align:left">${miss.map((c) => `<li><span class="dot"></span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`).join('')}</ul>` : ''}
         <div class="row"><button class="btn primary lg" id="again">Play again</button><a class="btn lg" href="#/set/${set.id}">Done</a></div></div>`);
+      countUp($('#msc'), score);
+      if (record && score > 0) confetti();
       $('#again').onclick = play; $('#again').focus();
     }
     updHud();
@@ -1134,7 +1284,7 @@ function viewMeteor(set) {
 function viewBlitz(set) {
   const canPlay = set.cards.some((c) => distractors(set, c, 1).length);
   render(`${modeHeader(set, 'Blitz')}
-    <div id="stage"><div class="game-card"><div class="big">⚡</div><h2>60-second Blitz</h2>
+    <div id="stage"><div class="game-card"><div class="big">${ic('blitz')}</div><h2>60-second Blitz</h2>
       <p class="muted">Is the pair a match? Answer as many as you can in 60 seconds. Streaks multiply your points.</p>
       <p class="small muted">Keys: <b>←</b> or <b>F</b> = false · <b>→</b> or <b>J</b> = true</p>
       ${set.best.blitz != null ? `<p><b>High score: ${set.best.blitz}</b></p>` : ''}
@@ -1151,7 +1301,7 @@ function viewBlitz(set) {
     $('#stage').innerHTML = `<div class="blitz-card"><div class="match-bar"><span class="timer" id="bt">60.0s</span><span>Score <b id="bs">0</b> <span class="muted small" id="bm"></span></span></div>
       <div class="timebar"><i id="tb" style="width:100%"></i></div>
       <div class="q-card" id="bq"><div class="q-kind"><span>Term</span></div><div class="q-prompt" id="bp"></div><div class="q-kind"><span>Definition</span></div><div class="blitz-pair" id="bd"></div>
-      <div class="blitz-btns"><button class="btn bad" id="bf">✗ False <span class="muted small">←</span></button><button class="btn good" id="bT">✓ True <span class="muted small">→</span></button></div></div></div>`;
+      <div class="blitz-btns"><button class="btn bad" id="bf">${ic('x')} False <kbd>←</kbd></button><button class="btn good" id="bT">${ic('check')} True <kbd>→</kbd></button></div></div></div>`;
     const nextQ = () => {
       let c, others;
       do { c = set.cards[Math.floor(Math.random() * set.cards.length)]; others = distractors(set, c, 1); } while (!others.length);
@@ -1159,6 +1309,7 @@ function viewBlitz(set) {
       q = { c, truth };
       $('#bp').textContent = c.term;
       $('#bd').textContent = truth ? c.def : others[0];
+      bump($('#bd'), 'blitz-swap'); bump($('#bp'), 'blitz-swap');
     };
     const answer = (yes) => {
       if (over || !q) return;
@@ -1170,7 +1321,8 @@ function viewBlitz(set) {
       if (ok) { right++; streak++; score += 10 * Math.min(5, 1 + Math.floor(streak / 4)); }
       else { streak = 0; misses.set(q.c.id, q.c); }
       const mult = Math.min(5, 1 + Math.floor(streak / 4));
-      $('#bs').textContent = score; $('#bm').textContent = mult > 1 ? `×${mult} streak!` : '';
+      $('#bs').textContent = score;
+      $('#bm').innerHTML = mult > 1 ? `<span class="streak">×${mult} streak</span>` : '';
       nextQ();
     };
     $('#bf').onclick = () => answer(false);
@@ -1185,7 +1337,7 @@ function viewBlitz(set) {
       if (over) return;
       const left = Math.max(0, DURATION - (performance.now() - t0));
       $('#bt').textContent = fmtTime(left);
-      const tb = $('#tb'); tb.style.width = (left / DURATION) * 100 + '%'; tb.style.backgroundPosition = `${(left / DURATION) * 100}% 0`;
+      const tb = $('#tb'); tb.style.width = (left / DURATION) * 100 + '%'; tb.classList.toggle('low', left < 10000);
       if (left <= 0) return end();
       raf = requestAnimationFrame(tick);
     };
@@ -1196,10 +1348,12 @@ function viewBlitz(set) {
       const record = set.best.blitz == null || score > set.best.blitz;
       if (record && score > 0) { set.best.blitz = score; save(); }
       const miss = [...misses.values()];
-      $('#stage').innerHTML = `<div class="game-card">${record && score > 0 ? '<span class="record">New high score!</span>' : ''}<div class="big">⚡</div><h2>${score} points</h2>
+      if (record && score > 0) confetti();
+      $('#stage').innerHTML = `<div class="game-card">${record && score > 0 ? '<span class="record">New high score</span>' : ''}<div class="big">${ic('blitz')}</div><div class="score-big" id="bsc">0</div><p class="muted" style="margin:0">points</p>
         <p class="muted">${right} / ${total} correct${total ? ` (${Math.round((right / total) * 100)}%)` : ''}${set.best.blitz != null ? ` · High score ${set.best.blitz}` : ''}</p>
-        ${miss.length ? `<p style="text-align:left;margin-top:16px"><b>You mixed these up:</b></p><ul class="summary-list" style="text-align:left">${miss.map((c) => `<li><span>🔁</span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`).join('')}</ul>` : ''}
+        ${miss.length ? `<p style="text-align:left;margin-top:16px"><b>You mixed these up</b></p><ul class="summary-list" style="text-align:left">${miss.map((c) => `<li><span class="dot"></span><b>${esc(c.term)}</b><span>${esc(c.def)}</span></li>`).join('')}</ul>` : ''}
         <div class="row"><button class="btn primary lg" id="again">Play again</button><a class="btn lg" href="#/set/${set.id}">Done</a></div></div>`;
+      countUp($('#bsc'), score);
       $('#again').onclick = () => { cleanups.forEach((f) => f()); cleanups = []; play(); };
       $('#again').focus();
     }
@@ -1231,7 +1385,7 @@ function viewAbout() {
     <p><a class="btn primary" href="#/">Back to my sets</a></p></div>`);
 }
 function viewNotFound() {
-  render(`<div class="game-card"><div class="big">🗂️</div><h2>Set not found</h2><p class="muted">It may have been deleted, or it was saved in a different browser.</p><div class="row"><a class="btn primary" href="#/">Go to my sets</a></div></div>`);
+  render(`<div class="game-card"><div class="big">${ic('search')}</div><h2>Set not found</h2><p class="muted">It may have been deleted, or it was saved in a different browser.</p><div class="row"><a class="btn primary" href="#/">Go to my sets</a></div></div>`);
 }
 
 /* ---------------- boot ---------------- */

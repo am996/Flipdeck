@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>FlipDeck — free flashcards & study games</title>
   <meta name="description" content="Free, ad-free flashcards, learn mode, practice tests and study games. No account, no tracking.">
-  <meta name="theme-color" content="#4b4ee8">
+  <meta name="theme-color" content="#2b3fd6">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>
     // Apply theme before paint to avoid a flash
@@ -22,18 +24,18 @@
 <body>
   <header class="topbar">
     <a class="logo" href="#/">
-      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="40" height="30" rx="7" fill="var(--accent)" opacity=".35" transform="rotate(8 34 23)"/><rect x="8" y="18" width="44" height="32" rx="7" fill="var(--accent)"/><path d="M20 34h20M20 28h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="40" height="30" rx="7" fill="var(--hl)" transform="rotate(8 34 23)"/><rect x="8" y="18" width="44" height="32" rx="5" fill="var(--accent)"/><path d="M20 34h20M20 28h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
       <span>FlipDeck</span>
     </a>
     <nav class="nav">
       <a href="#/" class="navlink">My sets</a>
-      <a href="#/new" class="btn primary sm">+ Create</a>
+      <a href="#/new" class="btn primary sm">Create set</a>
       <button class="icon" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
     </nav>
   </header>
   <main id="app" class="container" tabindex="-1"></main>
   <footer class="footer">
-    <span>FlipDeck · free forever · no ads · no tracking · your sets stay on your device</span>
+    <span>FlipDeck is free, has no ads and keeps your sets on your device.</span>
     <a href="#/about">About</a>
   </footer>
   <div id="toasts" aria-live="polite"></div>

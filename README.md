@@ -54,6 +54,7 @@ python3 -m http.server 8000
 | `app.js` | The whole app: storage, router, editor and every study mode |
 | `sw.js` | Service worker for offline support |
 | `manifest.webmanifest`, `icon*` | Lets people install the site as an app |
+| `fonts/` | Bricolage Grotesque and Atkinson Hyperlegible (both SIL Open Font License), self-hosted so there are no third-party requests |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
 To ship an update, edit the files and push. The service worker fetches from the network first, so visitors get the new version on their next load.
